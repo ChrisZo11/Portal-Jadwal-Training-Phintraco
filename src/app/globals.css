@@ -1,0 +1,372 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Color Scheme & Design Tokens (Phintraco Corporate Editorial Palette)
+   Maps <meta name="color-scheme"> back to CSS color-scheme without JS lock-in
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5fb;
+  --surface-subtle: #e9eff8;
+  --ink: #0f1d38;
+  --navy: #123173;
+  --navy-deep: #0b204d;
+  --muted: #52627e;
+  --line: #dce4f0;
+  --line-strong: #c2cfe3;
+  --pink: #d93855;
+  --pink-hover: #be2a46;
+  --blue: #1d5bd6;
+  --blue-hover: #1749b0;
+  --chip: #e6eefc;
+  --chip-ink: #123173;
+  --danger: #c42b38;
+  --shadow-card: 0 1px 2px rgb(15 29 56 / 0.04), 0 4px 14px rgb(15 29 56 / 0.04);
+  --shadow-hover: 0 4px 18px rgb(18 49 115 / 0.09);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-elevated: #17233d;
+    --surface-subtle: #1d2c4c;
+    --ink: #edf2fb;
+    --navy: #8cb4ff;
+    --navy-deep: #091329;
+    --muted: #9aaac8;
+    --line: #233354;
+    --line-strong: #324773;
+    --pink: #f0526e;
+    --pink-hover: #ff6984;
+    --blue: #6ea8ff;
+    --blue-hover: #8cbaff;
+    --chip: #1c2e52;
+    --chip-ink: #b9d3ff;
+    --danger: #f87171;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 20px rgb(0 0 0 / 0.2);
+    --shadow-hover: 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-elevated: #17233d;
+    --surface-subtle: #1d2c4c;
+    --ink: #edf2fb;
+    --navy: #8cb4ff;
+    --navy-deep: #091329;
+    --muted: #9aaac8;
+    --line: #233354;
+    --line-strong: #324773;
+    --pink: #f0526e;
+    --pink-hover: #ff6984;
+    --blue: #6ea8ff;
+    --blue-hover: #8cbaff;
+    --chip: #1c2e52;
+    --chip-ink: #b9d3ff;
+    --danger: #f87171;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 20px rgb(0 0 0 / 0.2);
+    --shadow-hover: 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-pink: var(--pink);
+  --color-pink-hover: var(--pink-hover);
+  --color-blue: var(--blue);
+  --color-blue-hover: var(--blue-hover);
+  --color-chip: var(--chip);
+  --color-chip-ink: var(--chip-ink);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  line-height: 1.55;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2.5px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Scrollable Single-Row Tabs with Scroll-Driven Edge Fade Masks
+   ========================================================================== */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.tab-scroller {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2.5rem;
+  scrollbar-width: none;
+  --fade-size: 2.5rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.tab-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+/* Tab underline indicator (non-color-only, forced-colors safe) */
+.underline-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.underline-tab[aria-selected="true"]::after,
+.underline-tab[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--blue);
+  border-radius: 3px 3px 0 0;
+}
+
+/* ==========================================================================
+   Native <dialog> Top-Layer Entry/Exit Animation (@starting-style)
+   ========================================================================== */
+dialog.app-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog {
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+dialog.app-dialog[open]:not([data-closing]) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+}
+
+dialog.app-dialog::backdrop {
+  background-color: rgb(9 19 41 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.app-dialog[open]:not([data-closing])::backdrop {
+  background-color: rgb(9 19 41 / 0.72);
+  backdrop-filter: blur(4px);
+
+  @starting-style {
+    background-color: rgb(9 19 41 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.app-dialog,
+  dialog.app-dialog::backdrop {
+    transition-duration: 0.08s;
+  }
+}
+
+/* ==========================================================================
+   Responsive Container-Query Data Table (Admin Bank Data)
+   ========================================================================== */
+.bank-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72dvh);
+  container-type: inline-size;
+}
+
+.bank-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bank-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--surface-elevated);
+  border-bottom: 1px solid var(--line);
+}
+
+.bank-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--surface);
+  font-weight: 700;
+  text-align: left;
+}
+
+.bank-table tbody tr:hover th,
+.bank-table tbody tr:hover td {
+  background-color: var(--surface-elevated);
+}
+
+@container (width < 640px) {
+  .bank-table-wrapper {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .bank-table,
+  .bank-table tbody,
+  .bank-table tr,
+  .bank-table th,
+  .bank-table td {
+    display: block;
+  }
+
+  .bank-table thead {
+    display: none;
+  }
+
+  .bank-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    overflow: hidden;
+    background-color: var(--surface);
+  }
+
+  .bank-table tbody th {
+    position: static;
+    background-color: var(--surface-elevated);
+    border-bottom: 1px solid var(--line);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .bank-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bank-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .bank-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+/* ==========================================================================
+   Theme Toggle Icon Visibility (Pure CSS, Zero JS Flicker)
+   ========================================================================== */
+.theme-icon-sun {
+  display: none;
+}
+
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon {
+    display: none;
+  }
+}
